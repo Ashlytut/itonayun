@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Can you be my Valentine 💘</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: radial-gradient(circle at top, #fff0f6, #e8fff7);
+  overflow: hidden;
+}
+
+/* ===== LAYOUT ===== */
+.wrapper {
+  display: flex;
+  height: 100vh;
+}
+
+/* ===== SIDE CANVAS ===== */
+.side {
+  width: 30%;
+  position: relative;
+}
+
+.side canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== CENTER CARD ===== */
+.center {
+  width: 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.card {
+  background: white;
+  padding: 55px 60px;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.15),
+    0 0 45px rgba(255,143,171,0.35);
+  animation: fadeIn 1s ease, glow 3s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 35px rgba(255,143,171,0.4); }
+  50% { box-shadow: 0 0 60px rgba(255,77,109,0.6); }
+}
+
+h1 {
+  color: #e63946;
+  margin-bottom: 35px;
+  font-size: 28px;
+}
+
+/* ===== BUTTONS ===== */
+.buttons {
+  position: relative;
+  height: 90px;
+}
+
+button {
+  padding: 14px 36px;
+  font-size: 18px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+#yes {
+  background: linear-gradient(135deg, #ff4d6d, #ff8fab);
+  color: white;
+  box-shadow: 0 0 25px rgba(255,77,109,0.8);
+}
+
+#yes:hover { transform: scale(1.15); }
+
+#no {
+  background: #b0b8c1;
+  color: white;
+  position: absolute;
+  left: 160px;
+}
+
+/* ===== MESSAGE ===== */
+.message {
+  display: none;
+  font-size: 22px;
+  color: #ff4d6d;
+  margin-top: 30px;
+  text-shadow: 0 0 12px rgba(255,77,109,0.7);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <!-- 🌸 LEFT BOUQUET -->
+  <div class="side"><canvas id="leftCanvas"></canvas></div>
+
+  <!-- 🤍 CENTER -->
+  <div class="center">
+    <div class="card">
+      <h1>Ano uhm… pwede ba kita ayain sa 14? 🥺💐</h1>
+
+      <div class="buttons">
+        <button id="yes">Yes 💕</button>
+        <button id="no">No 😢</button>
+      </div>
+
+      <div class="message" id="msg"></div>
+    </div>
+  </div>
+
+  <!-- 🌸 RIGHT BOUQUET -->
+  <div class="side"><canvas id="rightCanvas"></canvas></div>
+
+</div>
+
+<script>
+/* ===== BUTTON LOGIC ===== */
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const msg = document.getElementById("msg");
+
+noBtn.addEventListener("mouseenter", () => {
+  noBtn.style.transform =
+    `translate(${Math.random()*200-100}px, ${Math.random()*60-30}px)`;
+});
+
+noBtn.addEventListener("click", () => {
+  msg.textContent = "Ang kulit mo 😤 bawal mag NO 💔";
+  msg.style.display = "block";
+});
+
+yesBtn.addEventListener("click", () => {
+  msg.textContent = "Yown!! 💖 Date na tayo sa 14 🥰🌹";
+  msg.style.display = "block";
+});
+
+/* ===== ORIGINAL BOUQUET (UNCHANGED) ===== */
+function bouquet(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  let time = 0;
+
+  function drawRose(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "#ff4d6d";
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 16, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTulip(x, y, open, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    const a = open * 0.9;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(-15 - a * 10, 5, 16, 30, -a, 0, Math.PI * 2);
+    ctx.ellipse(15 + a * 10, 5, 16, 30, a, 0, Math.PI * 2);
+    ctx.ellipse(0, -10, 18, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSunflower(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "#ffd93d";
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6);
+      ctx.beginPath();
+      ctx.ellipse(0, -22, 10, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    drawSunflower(cx - 80, cy - 100);
+    drawSunflower(cx + 80, cy - 100);
+
+    drawRose(cx - 30, cy - 20);
+    drawRose(cx, cy - 40);
+    drawRose(cx + 30, cy - 20);
+
+    drawTulip(cx - 120, cy + 20, 1, "#ff77ff");
+    drawTulip(cx + 120, cy + 20, 1, "#ff9ad5");
+
+    time++;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+bouquet("leftCanvas");
+bouquet("rightCanvas");
+</script>
+
+</body>
+</html>
